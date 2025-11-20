@@ -34,6 +34,12 @@ const run = async (): Promise<void> => {
           core.getInput('pull-latest') ||
           process.env.INPUT_PULL_LATEST ||
           'true'
+        ).toLowerCase() === 'true',
+      push:
+        (
+          core.getInput('push') ||
+          process.env.INPUT_PUSH ||
+          'true'
         ).toLowerCase() === 'true'
     }
 
@@ -79,6 +85,7 @@ export type Input = {
   registryPassword: string
   args: string
   pullLatest: boolean
+  push: boolean
 }
 
 export type Output = {
@@ -107,18 +114,20 @@ export const docker = async (inputs: Input): Promise<Output> => {
       inputs.registryPassword
     )
 
-    const imageExists = await checkImageExists(
-      inputs.registryUrl,
-      inputs.imageName,
-      inputs.version
-    )
+    if (inputs.push) {
+      const imageExists = await checkImageExists(
+        inputs.registryUrl,
+        inputs.imageName,
+        inputs.version
+      )
 
-    if (imageExists) {
-      core.info(`⏭️  Image already exists, skipping build and push`)
+      if (imageExists) {
+        core.info(`⏭️  Image already exists, skipping build and push`)
 
-      return {
-        ...meta,
-        skipped: true
+        return {
+          ...meta,
+          skipped: true
+        }
       }
     }
 
@@ -132,7 +141,9 @@ export const docker = async (inputs: Input): Promise<Output> => {
       inputs.pullLatest
     )
 
-    await push(inputs.registryUrl, inputs.imageName, inputs.version)
+    if (inputs.push) {
+      await push(inputs.registryUrl, inputs.imageName, inputs.version)
+    }
 
     core.info('✅ Docker push process completed successfully')
 

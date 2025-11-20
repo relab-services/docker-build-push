@@ -19,6 +19,7 @@ export const checkImageExists = async (
   version: string
 ): Promise<boolean> => {
   try {
+    // TODO: use HTTP instead
     const fullImageName = `${registryUrl}/${imageName}:${version}`
 
     const exitCode = await exec.exec(

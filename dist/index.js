@@ -27289,6 +27289,7 @@ const registryLogin = async (registryUrl, username, password) => {
  */
 const checkImageExists = async (registryUrl, imageName, version) => {
     try {
+        // TODO: use HTTP instead
         const fullImageName = `${registryUrl}/${imageName}:${version}`;
         const exitCode = await execExports.exec('docker', ['manifest', 'inspect', fullImageName], {
             ignoreReturnCode: true,
@@ -27430,6 +27431,9 @@ const run = async () => {
             args: coreExports.getInput('args') || process.env.INPUT_ARGS || '',
             pullLatest: (coreExports.getInput('pull-latest') ||
                 process.env.INPUT_PULL_LATEST ||
+                'true').toLowerCase() === 'true',
+            push: (coreExports.getInput('push') ||
+                process.env.INPUT_PUSH ||
                 'true').toLowerCase() === 'true'
         };
         if (!input.projectPath)
@@ -27472,16 +27476,20 @@ const docker = async (inputs) => {
         };
         await ensureDockerEngine();
         await registryLogin(inputs.registryUrl, inputs.registryUsername, inputs.registryPassword);
-        const imageExists = await checkImageExists(inputs.registryUrl, inputs.imageName, inputs.version);
-        if (imageExists) {
-            coreExports.info(`⏭️  Image already exists, skipping build and push`);
-            return {
-                ...meta,
-                skipped: true
-            };
+        if (inputs.push) {
+            const imageExists = await checkImageExists(inputs.registryUrl, inputs.imageName, inputs.version);
+            if (imageExists) {
+                coreExports.info(`⏭️  Image already exists, skipping build and push`);
+                return {
+                    ...meta,
+                    skipped: true
+                };
+            }
         }
         await build(inputs.projectPath, inputs.dockerfileName, inputs.imageName, inputs.version, inputs.registryUrl, inputs.args, inputs.pullLatest);
-        await push(inputs.registryUrl, inputs.imageName, inputs.version);
+        if (inputs.push) {
+            await push(inputs.registryUrl, inputs.imageName, inputs.version);
+        }
         coreExports.info('✅ Docker push process completed successfully');
         return {
             ...meta,

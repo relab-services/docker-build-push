@@ -40,6 +40,10 @@ inputs:
       'Whether to pull the latest image before building (default: true)'
     required: false
     default: 'true'
+  push:
+    description: 'Whether to push the image to the registry (default: true)'
+    required: false
+    default: 'true'
 
 outputs:
   image:
@@ -74,4 +78,5 @@ runs:
         INPUT_REGISTRY_PASSWORD: ${{ inputs.registry-password }}
         INPUT_ARGS: ${{ inputs.args }}
         INPUT_PULL_LATEST: ${{ inputs.pull-latest }}
+        INPUT_PUSH: ${{ inputs.push }}
       run: node ${{ github.action_path }}/dist/index.js
