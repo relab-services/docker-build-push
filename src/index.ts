@@ -114,20 +114,18 @@ export const docker = async (inputs: Input): Promise<Output> => {
       inputs.registryPassword
     )
 
-    if (inputs.push) {
-      const imageExists = await checkImageExists(
-        inputs.registryUrl,
-        inputs.imageName,
-        inputs.version
-      )
+    const imageExists = await checkImageExists(
+      inputs.registryUrl,
+      inputs.imageName,
+      inputs.version
+    )
 
-      if (imageExists) {
-        core.info(`⏭️  Image already exists, skipping build and push`)
+    if (imageExists) {
+      core.info(`⏭️  Image already exists, skipping build`)
 
-        return {
-          ...meta,
-          skipped: true
-        }
+      return {
+        ...meta,
+        skipped: true
       }
     }
 

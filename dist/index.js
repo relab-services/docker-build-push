@@ -27476,15 +27476,13 @@ const docker = async (inputs) => {
         };
         await ensureDockerEngine();
         await registryLogin(inputs.registryUrl, inputs.registryUsername, inputs.registryPassword);
-        if (inputs.push) {
-            const imageExists = await checkImageExists(inputs.registryUrl, inputs.imageName, inputs.version);
-            if (imageExists) {
-                coreExports.info(`⏭️  Image already exists, skipping build and push`);
-                return {
-                    ...meta,
-                    skipped: true
-                };
-            }
+        const imageExists = await checkImageExists(inputs.registryUrl, inputs.imageName, inputs.version);
+        if (imageExists) {
+            coreExports.info(`⏭️  Image already exists, skipping build`);
+            return {
+                ...meta,
+                skipped: true
+            };
         }
         await build(inputs.projectPath, inputs.dockerfileName, inputs.imageName, inputs.version, inputs.registryUrl, inputs.args, inputs.pullLatest);
         if (inputs.push) {
